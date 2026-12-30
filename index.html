@@ -135,7 +135,7 @@ const TH=[{sky:[.42,.5,.95],fog:[.86,.5,.42],sun:[1,.8,.56]},{sky:[.25,.5,.95],f
 let th=TH[0],foes=[],parts=[],act=null,shake=0,light={p:[0,1,0],c:[0,0,0],k:0},yaw=0,pit=0,zoom=0,back=0,list=[],born=0;
 const COL={un:[.44,.47,.56],bo:[.5,.17,.22],fi:[.62,.46,.16],a:[1,.52,.16],g:[.25,.82,.42],p:[.58,.46,1],y:[.98,.76,.2],r:[1,.3,.3],w:[.2,.6,1]};
 const put=(m,M,c,s,k=0,al=1,sh=1)=>list.push({m,M,c,s,k,al,sh});
-const dl=[];let labs=[];const box2=document.getElementById('dim');
+const dl=[],glow=[];let labs=[];const box2=document.getElementById('dim');
 // ===== 図：舞台に 立てた 座標平面と、グラフ =====
 const tube=lathe([[1,0],[1,1]],8);
 const CY=2.9,KZ=0,PI=Math.PI,HW=1.75;
@@ -152,12 +152,12 @@ const num=v=>v<0?'−'+(-v):''+v;
 const side=()=>!!cam&&cam.w>.5&&Math.abs(cam.d[0])>.9;
 const inD=x=>!fig.dom||(x>=fig.dom[0]-1e-6&&x<=fig.dom[1]+1e-6);
 function figure(T){
- const f=fig,W=[.86,.9,1],DM=[.42,.48,.66],OR=[1,.5,.14],YE=[1,.84,.25],GC='#aebbe0',th=f.th,sd=side();
+ glow.length=0;const f=fig,W=[.86,.9,1],DM=[.95,1,1.15],OR=[1,.5,.14],YE=[1,.84,.25],GC='#aebbe0',th=f.th,sd=side();
  const x0=f.cx-HW/f.ux,x1=f.cx+HW/f.ux,y0=f.cy-HW/f.uy,y1=f.cy+HW/f.uy,e=.22,o=G(0,0);
  // ぬった 所（定義域）
- if(f.dom&&!sd){const a=G(f.dom[0],0)[0],b=G(f.dom[1],0)[0],n=Math.max(2,Math.round((b-a)/.09));for(let i=0;i<=n;i++){const X=a+(b-a)*i/n;seg([X,CY-HW,-.04],[X,CY+HW,-.04],i%n?.014:.024,[.2,.62,1.1],1)}}
+ if(f.dom&&!sd){const a=G(f.dom[0],0)[0],b=G(f.dom[1],0)[0],n=Math.max(2,Math.round((b-a)/.09));for(let i=0;i<=n;i++){const X=a+(b-a)*i/n;seg([X,CY-HW,-.04],[X,CY+HW,-.04],i%n?.014:.024,[.25,.75,1.3],1)}}
  // 軸と 目もり
- seg([-HW-e,o[1],0],[HW+e,o[1],0],.016,DM);seg([o[0],CY-HW-e,0],[o[0],CY+HW+e,0],.016,DM);
+ seg([-HW-e,o[1],0],[HW+e,o[1],0],.02,DM);seg([o[0],CY-HW-e,0],[o[0],CY+HW+e,0],.02,DM);
  lab('<i>x</i>',[HW+e,o[1],0],[1,0,0],GC,{ax:[1,0,0]});lab(f.ylab||'<i>y</i>',[o[0],CY+HW+e-.14,0],[1,0,0],GC,{ax:[0,1,0],sz:[0,0,1]});
  if(!f.noO)lab('O',o,[-.7,-.7,0],GC,{ax:[1,0,0]});lab('0',o,[-1,0,0],GC,{so:1,sz:[0,0,-1]});
  if(f.grid){for(const k of f.tx||[])if(k){const p=G(k,0);seg([p[0],CY-HW,-.02],[p[0],CY+HW,-.02],.007,[.3,.36,.55])}for(const k of f.ty||[])if(k){const p=G(0,k);seg([-HW,p[1],-.02],[HW,p[1],-.02],.007,[.3,.36,.55])}}
@@ -167,15 +167,15 @@ function figure(T){
  for(const k of f.tx||[])if(k||f.noO)lab(num(k),f.grid?[G(k,0)[0],CY-HW,0]:G(k,0),[0,-1,0],GC,{ax:[1,0,0]});
  for(const k of f.ty||[])if(k||f.grid)lab(num(k),f.grid?[-HW,G(0,k)[1],0]:G(0,k),[-1,0,0],GC,{ax:[0,1,0],sz:[0,0,-1]});
  // ぬりつぶし（グラフと x 軸の 間）
- if(f.fill){const a=Math.max(x0,f.fill.a),b=Math.min(x1,f.fill.b),n=Math.max(1,Math.round((b-a)/.125));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=Math.max(y0,Math.min(y1,fv(f.fn,x)));seg(G(x,0),G(x,y),.02,[.15,.95,1.1],1)}}
+ if(f.fill){const a=Math.max(x0,f.fill.a),b=Math.min(x1,f.fill.b),n=Math.max(1,Math.round((b-a)/.125));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=Math.max(y0,Math.min(y1,fv(f.fn,x)));seg(G(x,0),G(x,y),.02,[.3,1.15,1.3],1);glow.push({p:G(x,y/2),c:[.1,.6,.7],z:.5,l:.3})}}
  // グラフ
  if(f.fn){const st=.125,xe=f.draw?x0+(x1-x0)*th:x1;for(let x=Math.ceil(x0/st-1e-9)*st;x<Math.min(xe,x1-st+1e-4)-1e-6;x+=st){const a=fv(f.fn,x),b=fv(f.fn,x+st);if(Math.min(a,b)<y0-.01||Math.max(a,b)>y1+.01)continue;const m=x+st/2,inn=inD(m);if(!inn&&sd)continue;
-  let c=[.8,.86,1.05],r=.035;if(f.dom){if(inn){c=[1,.95,.8];r=.045}else{c=[.4,.45,.6];r=.016}}
+  let c=[1.25,1.1,.5],r=.04,gw=1;if(f.dom){if(inn){r=.048}else{c=[.55,.6,.75];r=.016;gw=0}}
   for(const h of f.hl||[])if(m>h.a&&m<h.b){c=h.c;r=.05}
-  seg(G(x,a),G(x+st,b),r,c,1)}}
+  seg(G(x,a),G(x+st,b),r,c,1);if(gw)glow.push({p:G(m,(a+b)/2),c:c.map(v=>v*.55),z:.42,l:.5})}}
  // 接線と 点 P
  const xt=f.mv?f.mv[0]+(f.mv[1]-f.mv[0])*(.5-.5*Math.cos(th)):f.tan;
- if(f.fn&&xt!=null){const p=G(xt,fv(f.fn,xt)),s=fd(f.fn,xt)*f.uy/f.ux,l=.72/Math.hypot(1,s);seg([p[0]-l,p[1]-l*s,.02],[p[0]+l,p[1]+l*s,.02],.022,OR,1);dot(p,.1,YE);if(f.pl)lab('P',p,nz([-s,1,0]),'#fff',{})}
+ if(f.fn&&xt!=null){const p=G(xt,fv(f.fn,xt)),s=fd(f.fn,xt)*f.uy/f.ux,l=.72/Math.hypot(1,s);seg([p[0]-l,p[1]-l*s,.02],[p[0]+l,p[1]+l*s,.02],.03,[1.3,.3,.5],1);dot(p,.1,YE);if(f.pl)lab('P',p,nz([-s,1,0]),'#fff',{})}
  // 高さの 棒
  if(f.bar){const a=G(0,f.bar[0])[1],b=G(0,f.bar[1])[1],X=HW+.3;seg([X,a,0],[X,b,0],.06,[.3,.85,.4],1);for(const y of[a,b])seg([X-.12,y,0],[X+.12,y,0],.03,[.3,.85,.4],1)}
  // おせる 点と、えらんだ 点
@@ -296,7 +296,7 @@ function frame(ms){
  for(const o of list)dr(o,o.M,o.k);
  gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);for(const o of dl)dr(o,o.M,3);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
  // ひかりの つぶ
- if(parts.length&&!(cam.d[1]>.9&&cam.w>.5)){const a=new Float32Array(parts.length*8);parts.forEach((p,i)=>a.set([...p.p,p.z,...p.c,p.l],i*8));gl.disableVertexAttribArray(A.n);gl.useProgram(Q.P);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(Q.c);gl.vertexAttribPointer(Q.c,4,gl.FLOAT,false,32,16);gl.uniformMatrix4fv(Q.U.VP,false,VP);gl.uniform1f(Q.U.Z,H*f/2*1.6);gl.drawArrays(gl.POINTS,0,parts.length);gl.depthMask(true);gl.disable(gl.BLEND);gl.disableVertexAttribArray(Q.c)}
+ const PA=parts.concat(glow);if(PA.length&&!(cam.d[1]>.9&&cam.w>.5)){const a=new Float32Array(PA.length*8);PA.forEach((p,i)=>a.set([...p.p,p.z,...p.c,p.l],i*8));gl.disableVertexAttribArray(A.n);gl.useProgram(Q.P);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(Q.c);gl.vertexAttribPointer(Q.c,4,gl.FLOAT,false,32,16);gl.uniformMatrix4fv(Q.U.VP,false,VP);gl.uniform1f(Q.U.Z,H*f/2*1.6);gl.drawArrays(gl.POINTS,0,PA.length);gl.depthMask(true);gl.disable(gl.BLEND);gl.disableVertexAttribArray(Q.c)}
 }
 // 指で なぞると 自由に 回る。はなした とき、正面・横・上に 近ければ ぴったり 合わせる
 stage.onpointerdown=e=>{drag=[e.clientX,e.clientY,0,0,0,vname];try{stage.setPointerCapture(e.pointerId)}catch(x){}};
