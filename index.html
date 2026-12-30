@@ -160,13 +160,13 @@ function figure(T){
  if(f.dom&&!sd){const a=G(f.dom[0],0)[0],b=G(f.dom[1],0)[0],n=Math.max(2,Math.round((b-a)/.09));for(let i=0;i<=n;i++){const X=a+(b-a)*i/n;seg([X,CY-HW,-.04],[X,CY+HW,-.04],i%n?.014:.024,[.25,.75,1.3],1)}}
  // 軸と 目もり
  seg([-HW-e,o[1],0],[HW+e,o[1],0],.02,DM);seg([o[0],CY-HW-e,0],[o[0],CY+HW+e,0],.02,DM);
- lab('<i>x</i>',[HW+e,o[1],0],[1,0,0],GC,{ax:[1,0,0]});lab(f.ylab||'<i>y</i>',[o[0],CY+HW+e-.14,0],[1,0,0],GC,{ax:[0,1,0],sz:[0,0,1]});
+ lab('<i>x</i>',[HW+e,o[1],0],[1,0,0],GC,{ax:[1,0,0]});lab(f.ylab||'<i>y</i>',[o[0]+(f.grid?.16:0),CY+HW+e-.14,0],[1,0,0],GC,{ax:[0,1,0],sz:[0,0,1]});
  if(!f.noO)lab('O',o,[-.7,-.7,0],GC,{ax:[1,0,0]});lab('0',o,[-1,0,0],GC,{so:1,sz:[0,0,-1]});
  if(f.grid){for(const k of f.tx||[])if(k){const p=G(k,0);seg([p[0],CY-HW,-.02],[p[0],CY+HW,-.02],.007,[.3,.36,.55])}for(const k of f.ty||[])if(k){const p=G(0,k);seg([-HW,p[1],-.02],[HW,p[1],-.02],.007,[.3,.36,.55])}}
  for(let k=Math.ceil(x0);k<=x1;k++)if(k){const p=G(k,0);seg([p[0],p[1]-.05,0],[p[0],p[1]+.05,0],.012,DM)}
  for(let k=Math.ceil(y0);k<=y1;k++)if(k){const p=G(0,k);seg([p[0]-.05,p[1],0],[p[0]+.05,p[1],0],.012,DM)}
- // 目もりの 数。ます目を 出す ときは、図の 下と 左に ならべる（数どうしが 重ならない）
- for(const k of f.tx||[])if(k||f.noO)lab(num(k),f.grid?[G(k,0)[0],CY-HW,0]:G(k,0),[0,-1,0],GC,{ax:[1,0,0]});
+ // 目もりの 数。ます目を 出す ときは、図の 上と 左に ならべる（数どうしが 重ならない。下は 敵に かくれる：12-30）
+ for(const k of f.tx||[])if(k||f.noO)lab(num(k),f.grid?[G(k,0)[0],G(0,Math.max(...f.ty))[1]+.1,0]:G(k,0),[0,f.grid?1:-1,0],GC,{ax:[1,0,0]});
  for(const k of f.ty||[])if(k||f.grid)lab(num(k),f.grid?[-HW,G(0,k)[1],0]:G(0,k),[-1,0,0],GC,{ax:[0,1,0],sz:[0,0,-1]});
  // ぬりつぶし（グラフと x 軸の 間）
  if(f.fill){const a=Math.max(x0,f.fill.a),b=Math.min(x1,f.fill.b),n=Math.max(1,Math.round((b-a)/.125));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=Math.max(y0,Math.min(y1,fv(f.fn,x)));seg(G(x,0),G(x,y),.02,[.3,1.15,1.3],1);glow.push({p:G(x,y/2),c:[.1,.6,.7],z:.5,l:.3})}}
@@ -417,10 +417,10 @@ src:{n:'モトノシキ',col:[.75,.5,.95],gen(){const f=pick(ALL),j=R(f.r.length
  why:`？ は ${YA} の 段。${YA} の 値は、もとの 式に 入れて 求める。\n${YDA} の 式に 入れると、0 に なって しまう。`,
  ans:M(`${X} ＝ ${nm(x)} の とき ${Y} ＝ ${nm(y)}`),
  demo(){Scene.fig({...figY(f),marks:[{x,y,c:YE,r:.12,lab:pt(x,y),u:[0,y>f.v(x+1)?1:-1,0]}]})}}}},
-mk:{n:'メジルシ',col:[.3,.75,.75],gen(){const f=pick(ALL),C=f.pts,has=(a,p)=>a.some(q=>q[0]===p[0]&&q[1]===p[1]),D=[];
- for(const[x,y]of C)for(const p of[[y,x],[x,-y],[-x,y],[-x,-y]])if(!has(C,p)&&!has(D,p)&&Math.abs(p[0])<5&&Math.abs(p[1])<5)D.push(p);
- const cand=shuf([...C,...shuf(D).slice(0,5-C.length)]),un=a=>[...new Set(a)];return{key:'mk'+f.id,tap:1,multi:1,sol:C.map(p=>cand.findIndex(q=>q[0]===p[0]&&q[1]===p[1])),bt:C[0],
- card:tb(f),fig:{...base,...win(cand),cand,tx:un(cand.map(p=>p[0])),ty:un(cand.map(p=>p[1])),grid:1,noO:1},cols:1,
+mk:{n:'メジルシ',col:[.3,.75,.75],gen(){const f=pick(ALL),C=f.pts,U=[...new Set([...f.r,...C.map(p=>p[1])])];if(U.length<2)U.push(U[0]?0:1);U.sort((a,b)=>a-b);
+ // おせる 点は、表に 出て くる 数で 作れる 交点 全部（先生 12-30「選ぶ場所が中途半端」→ 一部だけ 出すのを やめた）
+ const cand=[];for(const y of U)for(const x of U)cand.push([x,y]);return{key:'mk'+f.id,tap:1,multi:1,sol:C.map(p=>cand.findIndex(q=>q[0]===p[0]&&q[1]===p[1])),bt:C[0],
+ card:tb(f),fig:{...base,...win(cand),cand,tx:U,ty:U,grid:1,noO:1},cols:1,
  q:`${M(f.str)} の 増減表。\n目印の 点を 全部 おす。\n<small>おしたら「けってい」。もう一度 おすと 消える。</small>`,
  hint:`まず、表の ${XA} の 段の 数と、その 下の ${YA} の 段の 数を 組に する。`,
  why:C.map(p=>`${XA} の 段の ${nm(p[0])} と、${YA} の 段の ${nm(p[1])} を 組に して、点 ${M(pt(...p))}`).join('\n'),
