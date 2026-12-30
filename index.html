@@ -57,6 +57,7 @@ button small{display:block;font-size:12px;opacity:.85}.two{font-size:.72em}#dim 
 #tp{position:fixed;top:0;left:0;width:0;height:0}#tp button{position:absolute;left:0;top:0;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}#tp button[hidden]{display:none}
 #dim span span{position:static;background:none;padding:0;border-radius:0;font:inherit;will-change:auto}#dim .fr{font-size:.8em}#dim .fr>span:first-child{padding:0 3px}#dim .rt span{padding:0 1px}
 .zt{border-collapse:collapse;margin:2px auto;font:400 19px/1.25 'Times New Roman','Hiragino Mincho ProN',serif}.zt th,.zt td{border:1px solid #9fb0dc;padding:1px 9px;min-width:34px}.zt th{font-weight:400;background:#0a1230;min-width:0}.zt .q{background:#5a4708;color:#ffd75e;font-weight:700}.zt td.q{padding:0}.zt button{min-height:38px;min-width:46px;padding:0 6px;margin:2px;font:inherit;font-weight:700;color:#ffd75e;background:#5a4708;border:1.5px solid #ffd75e;border-radius:6px;box-shadow:none}
+#tbx{align-self:center;max-width:100%;padding:6px 10px}#tbx:empty{display:none}
 #keys svg{display:block;margin:auto}sup{font-size:.62em;line-height:0}
 .rt{white-space:nowrap}.rt span{border-top:1.5px solid currentColor;padding:0 1px;margin-left:-1px}
 #stat{min-height:46px}#stat .off{opacity:.4}.hr{color:#ff8d80}.ht{color:#ff7f93}.boss .win{border-color:#ffb35c}#keys small{display:block;font-size:12px;opacity:.85}
@@ -70,6 +71,7 @@ button small{display:block;font-size:12px;opacity:.85}.two{font-size:.72em}#dim 
 <div id="stage"></div>
 <div class="win" id="mv" hidden></div>
 <div class="win" id="msg" role="status" aria-live="polite"></div>
+<div class="win" id="tbx"></div>
 <div id="keys"></div>
 <div id="sub"></div>
 </div>
@@ -489,7 +491,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.dex||!S.clr)S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let P=null,miss=[],hint=false,last=[],busy=false,run=null,shown=null,seen=[];
-const say=t=>{$('msg').innerHTML=t},card=(h,c)=>{$('card').className='win '+(c||'');$('card').innerHTML=h};
+const say=t=>{$('msg').innerHTML=t},card=(h,c)=>{$('tbx').innerHTML='';$('card').className='win '+(c||'');$('card').innerHTML=h},tbox=h=>{$('tbx').innerHTML=h};
 const hp=(n,m,a='♥',b='♡')=>a.repeat(Math.max(0,n))+`<span class="off">${b.repeat(Math.max(0,m-n))}</span>`;
 const stat=()=>{const g=$('game');g.classList.toggle('boss',!!(run&&run.boss));$('snd').hidden=!!run;$('mo').hidden=!!run||!Scene.ok;
  if(!run){$('lv').textContent='章を えらぶ';$('cb').textContent='';return}
@@ -545,7 +547,7 @@ let pre='',sel=null,tsel=null;
 function show(){
  if(shown!==P){const bs=!!run.boss;Scene.set({col:bs?(run.c===FIN?[.75,.6,.2]:[.6,.2,.26]):K[P.kd].col,boss:bs},bs&&run.hp<run.mhp);sel=null;tsel=null;Scene.fig({...P.fig});if(P.views)views(P.views,'f');else{views(null);Scene.view('f')}shown=P}
  say(pre+(run.boss&&!pre?`<span class="y">${CH[run.c].n}</span>　`:'')+P.q+(hint?`\n<span class="y">ヒント</span>　${P.hint}`:''));pre='';
- if(P.tbl){if(!tsel)tsel=P.tbl.ans.map(()=>null);card(tb(P.f,{row:P.tbl.row,st:tsel},P.tbl.rows));document.querySelectorAll('#card button[data-i]').forEach(b=>b.onclick=()=>{if(busy||shown!==P)return;const i=+b.dataset.i,y=P.tbl.syms;tsel[i]=tsel[i]===y[0]?y[1]:y[0];snd([[700,0,.05]]);show()})}else card(P.card||'');
+ card('');if(P.tbl){if(!tsel)tsel=P.tbl.ans.map(()=>null);tbox(tb(P.f,{row:P.tbl.row,st:tsel},P.tbl.rows));document.querySelectorAll('#tbx button[data-i]').forEach(b=>b.onclick=()=>{if(busy||shown!==P)return;const i=+b.dataset.i,y=P.tbl.syms;tsel[i]=tsel[i]===y[0]?y[1]:y[0];snd([[700,0,.05]]);show()})}else tbox(P.card||'');
  const sub=[['ヒント',()=>{hint=true;show()},'sm',hint],['章えらびへ',title,'sm']];
  if(P.tbl)keys([['けってい',()=>answer(tsel.slice()),'go',tsel.includes(null)]],1,sub);
  else if(P.tap){const all=P.fig.cand.map((_,i)=>i);if(P.multi&&!sel)sel=[];Scene.fig({tap:P.multi?all:all.filter(k=>!miss.includes(k)),sel});keys([['けってい',()=>answer(sel),'go',P.multi?!sel.length:sel===null]],1,sub)}
