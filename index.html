@@ -56,7 +56,7 @@ button.sm{min-height:44px;font-size:14px;background:#0d1738d9;border-color:#6d7f
 button small{display:block;font-size:12px;opacity:.85}.two{font-size:.72em}#dim span i{font-style:italic}
 #tp{position:fixed;top:0;left:0;width:0;height:0}#tp button{position:absolute;left:0;top:0;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}#tp button[hidden]{display:none}
 #dim span span{position:static;background:none;padding:0;border-radius:0;font:inherit;will-change:auto}#dim .fr{font-size:.8em}#dim .fr>span:first-child{padding:0 3px}#dim .rt span{padding:0 1px}
-.zt{border-collapse:collapse;margin:2px auto;font:400 19px/1.25 'Times New Roman','Hiragino Mincho ProN',serif}.zt th,.zt td{border:1px solid #9fb0dc;padding:1px 9px;min-width:34px}.zt th{font-weight:400;background:#0a1230;min-width:0}.zt .q{background:#5a4708;color:#ffd75e;font-weight:700}
+.zt{border-collapse:collapse;margin:2px auto;font:400 19px/1.25 'Times New Roman','Hiragino Mincho ProN',serif}.zt th,.zt td{border:1px solid #9fb0dc;padding:1px 9px;min-width:34px}.zt th{font-weight:400;background:#0a1230;min-width:0}.zt .q{background:#5a4708;color:#ffd75e;font-weight:700}.zt td.q{padding:0}.zt button{min-height:38px;min-width:46px;padding:0 6px;margin:2px;font:inherit;font-weight:700;color:#ffd75e;background:#5a4708;border:1.5px solid #ffd75e;border-radius:6px;box-shadow:none}
 #keys svg{display:block;margin:auto}sup{font-size:.62em;line-height:0}
 .rt{white-space:nowrap}.rt span{border-top:1.5px solid currentColor;padding:0 1px;margin-left:-1px}
 #stat{min-height:46px}#stat .off{opacity:.4}.hr{color:#ff8d80}.ht{color:#ff7f93}.boss .win{border-color:#ffb35c}#keys small{display:block;font-size:12px;opacity:.85}
@@ -345,13 +345,14 @@ const base={zc:0,turns:0,th:0,loop:0,nolab:0,cx:0,cy:0,ux:.5,uy:.5,fn:null,ylab:
 const OR=[1,.5,.14],YE=[1,.84,.25],HWG=1.75;
 // y の グラフ／y′ の グラフを かく ときの 土台
 const figY=(f,more)=>({...base,...win([...f.pts,[0,f.v(0)],...(more||[])]),fn:f.c,ylab:Y});
-const figD=f=>{const m=f.r.reduce((a,b)=>a+b,0)/f.r.length,p=[...f.r.map(x=>[x,0]),[0,fd(f.c,0)],[m,fd(f.c,m)]];return{...base,...win([...p,...p.map(q=>[q[0],-q[1]])]),fn:f.d,ylab:YD,tx:f.r}};
+const figD=f=>{const no1=f.r.includes(-1);const m=f.r.reduce((a,b)=>a+b,0)/f.r.length,p=[...f.r.map(x=>[x,0]),[0,fd(f.c,0)],[m,fd(f.c,m)]];return{...base,...win([...p,...p.map(q=>[q[0],-q[1]])]),fn:f.d,ylab:YD,tx:f.r,noO:no1?1:0}};
 const ints=w=>{const a=[];for(let k=Math.ceil(w.cx-HWG/w.ux+.2);k<=w.cx+HWG/w.ux-.2;k++)a.push(k);return a};
 // y′ の 正負が 決まる 区間。i ＝ 左から 何番め
 const iv=(f,i)=>{const r=f.r,n=r.length;return i===0?{a:-99,b:r[0],t:`${X} ＜ ${nm(r[0])}`,m:r[0]-1}:i===n?{a:r[n-1],b:99,t:`${X} ＞ ${nm(r[n-1])}`,m:r[n-1]+1}:{a:r[0],b:r[1],t:`${nm(r[0])} ＜ ${X} ＜ ${nm(r[1])}`,m:(r[0]+r[1])/2}};
 // 増減表。q ＝［段，列］の ますを ？ に する。rows ＝ 出す 段
 const tb=(f,q,rows)=>{const n=2*f.r.length+1,row={x:i=>i%2?nm(f.r[(i-1)/2]):'…',d:i=>i%2?'0':f.sg[i/2]>0?'＋':'−',y:i=>i%2?nm(f.v(f.r[(i-1)/2])):f.sg[i/2]>0?'↗':'↘'},hd={x:X,d:YD,y:Y};
- return'<table class="zt">'+(rows||['x','d','y']).map(k=>`<tr><th>${hd[k]}</th>`+[...Array(n)].map((_,i)=>q&&q[0]===k&&q[1]===i?'<td class="q">？</td>':`<td>${row[k](i)}</td>`).join('')+'</tr>').join('')+'</table>'};
+ return'<table class="zt">'+(rows||['x','d','y']).map(k=>`<tr><th>${hd[k]}</th>`+[...Array(n)].map((_,i)=>q&&q.st&&q.row===k&&i%2===0?`<td class="q"><button type="button" data-i="${i/2}" aria-label="左から ${i/2+1}番めの ます">${q.st[i/2]||'？'}</button></td>`:q&&q[0]===k&&q[1]===i?'<td class="q">？</td>':`<td>${row[k](i)}</td>`).join('')+'</tr>').join('')+'</table>'};
+const tbRow=(f,k)=>[...Array(2*f.r.length+1)].map((_,i)=>k==='d'?(i%2?'0':f.sg[i/2]>0?'＋':'−'):'').join('，');
 const uniq=(a,n)=>{const o=[],seen=[];for(const[h,ok]of a){if(seen.includes(h))continue;seen.push(h);o.push([h,ok]);if(o.length===n)break}return shuf(o)};
 const SV={v:'M8 6 C20 42,40 42,52 6',a:'M8 30 C20 -6,40 -6,52 30',n:'M4 33 C12 -10,22 0,30 18 S48 46,56 3',u:'M4 3 C12 46,22 36,30 18 S48 -10,56 33'},SL={v:'下がって、上がる',a:'上がって、下がる',n:'上がって、下がって、上がる',u:'下がって、上がって、下がる'};
 const svg=k=>`<svg viewBox="0 0 60 36" width="84" height="50" role="img" aria-label="${SL[k]}" data-s="${k}"><path d="${SV[k]}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -392,14 +393,20 @@ tn:{n:'セッセンダマ',col:[.9,.4,.6],gen(){const f=pick(ALL),r=f.r,z=Math.r
  why:`${YDA} は 接線の 傾き。\n接線は ${s>0?'右上がり':s<0?'右下がり':'水平'}なので、${YDA} は ${s>0?'正（＋）':s<0?'負（−）':'0'}。`,
  ans:M(`${X} ＝ ${nm(x)} で ${YD} ${s>0?'＞':s<0?'＜':'＝'} 0`),
  demo(){}}}},
-arw:{n:'ヤジルシ',col:[.35,.8,.5],gen(){const f=pick(ALL),i=R(f.r.length+1),v=iv(f,i),up=f.sg[i]>0;return{key:'arw'+f.id+i,bt:[f.r[0],0],
- card:tb(f,['y',2*i]),fig:figD(f),cols:2,
- q:`${M(f.str)} の 増減表。\n？ に 入る 矢印は？`,
- opts:[['<span class="big">↗</span>',up],['<span class="big">↘</span>',!up]],
- hint:`まず、？ の 上の ${YDA} の 段が ＋ か − かを 見る。`,
- why:`${YDA} が ＋ なら ↗、− なら ↘。\n？ の 上は ${up?'＋':'−'}なので、${up?'↗（グラフは 上がる）':'↘（グラフは 下がる）'}。`,
+sgt:{n:'フゴウウメ',col:[.5,.6,.95],gen(){const f=pick(ALL),a=f.sg.map(v=>v>0?'＋':'−');return{key:'sgt'+f.id,bt:[f.r[0],0],f,
+ tbl:{row:'d',rows:['x','d'],ans:a,syms:['＋','−']},fig:figD(f),cols:1,
+ q:`${M(f.dstr)} の グラフ。\n表の ？ を おして、${YDA} の 正負を 決める。\n<small>おすたびに 入れかわる。決めたら「けってい」。</small>`,
+ hint:`まず、いちばん 左の ？ の 所で、グラフが ${XA} 軸より 上か 下かを 見る。`,
+ why:`グラフが ${XA} 軸より 上なら ＋、下なら −。\n${YDA} の 段は、左から ${tbRow(f,'d')}。`,
+ ans:tb(f,null,['x','d']),
+ demo(){}}}},
+arw:{n:'ヤジルシ',col:[.35,.8,.5],gen(){const f=pick(ALL),a=f.sg.map(v=>v>0?'↗':'↘');return{key:'arw'+f.id,bt:[f.r[0],0],f,
+ tbl:{row:'y',ans:a,syms:['↗','↘']},fig:figD(f),cols:1,
+ q:`${M(f.str)} の 増減表。\n表の ？ を おして、矢印を 決める。\n<small>おすたびに 入れかわる。決めたら「けってい」。</small>`,
+ hint:`まず、いちばん 左の ？ の 上の ${YDA} の 段が ＋ か − かを 見る。`,
+ why:`${YDA} が ＋ なら ↗（グラフは 上がる）、− なら ↘（グラフは 下がる）。\n矢印は、左から ${a.join('，')}。`,
  ans:tb(f),
- demo(){Scene.fig({...figY(f),hl:[{a:v.a,b:v.b,c:OR}],marks:f.pts.map(p=>({x:p[0],y:p[1]}))})}}}},
+ demo(){Scene.fig({...figY(f),draw:1,marks:f.pts.map(p=>({x:p[0],y:p[1]}))});Scene.spin(0,1,1.5)}}}},
 src:{n:'モトノシキ',col:[.75,.5,.95],gen(){const f=pick(ALL),j=R(f.r.length),x=f.r[j],y=f.v(x);return{key:'src'+f.id+j,bt:[x,0],
  card:tb(f,['y',2*j+1]),fig:figD(f),cols:1,
  q:`${M(f.str)} の 増減表。\n？ の 値は、どの 式に ${M(`${X} ＝ ${nm(x)}`)} を 入れて 求める？`,
@@ -408,14 +415,6 @@ src:{n:'モトノシキ',col:[.75,.5,.95],gen(){const f=pick(ALL),j=R(f.r.length
  why:`？ は ${YA} の 段。${YA} の 値は、もとの 式に 入れて 求める。\n${YDA} の 式に 入れると、0 に なって しまう。`,
  ans:M(`${X} ＝ ${nm(x)} の とき ${Y} ＝ ${nm(y)}`),
  demo(){Scene.fig({...figY(f),marks:[{x,y,c:YE,r:.12,lab:pt(x,y),u:[0,y>f.v(x+1)?1:-1,0]}]})}}}},
-ord:{n:'テジュン',col:[.5,.6,.95],gen(){const k=R(3),f=pick(CF);return{key:'ord'+k,bt:f.pts[0],
- fig:{...figY(f),mv:[f.r[0]-.8,f.r[1]+.8],loop:1},cols:1,
- q:`増減表を 作る。\n「${STEP[k]}」の 次に やる ことは？`,
- opts:shuf(STEP.map((s,i)=>[s,i===k+1]).filter((_,i)=>i!==k)),
- hint:k?`まず、手順を Ⅰ から 順に 思い出す。Ⅰ は「${STEP[0]}」。`:`まず、表の 1段め（${XA} の 段）に 書く 数が いる、と 考える。`,
- why:`Ⅰ ${STEP[0]}\nⅡ ${STEP[1]}\nⅢ ${STEP[2]}\nⅣ ${STEP[3]}`,
- ans:`${'ⅠⅡⅢⅣ'[k+1]}　${STEP[k+1]}`,
- demo(){}}}},
 mk:{n:'メジルシ',col:[.3,.75,.75],gen(){const f=pick(ALL),C=f.pts,has=(a,p)=>a.some(q=>q[0]===p[0]&&q[1]===p[1]),D=[];
  for(const[x,y]of C)for(const p of[[y,x],[x,-y],[-x,y],[-x,-y]])if(!has(C,p)&&!has(D,p)&&Math.abs(p[0])<5&&Math.abs(p[1])<5)D.push(p);
  const cand=shuf([...C,...shuf(D).slice(0,5-C.length)]),un=a=>[...new Set(a)];return{key:'mk'+f.id,tap:1,multi:1,sol:C.map(p=>cand.findIndex(q=>q[0]===p[0]&&q[1]===p[1])),bt:C[0],
@@ -449,7 +448,7 @@ ext:{n:'ヤマタニ',col:[.85,.55,.3],gen(){const f=pick(CF),mx=Math.random()<.
  ans:M(`${X} ＝ ${nm(t[0])} で ${mx?'極大':'極小'}`),
  demo(){Scene.fig({tap:[],sel:null,cand:null,marks:f.pts.map((p,i)=>({x:p[0],y:p[1],c:p===t?YE:null,r:.12,lab:top(f,i)?'極大':'極小',u:[0,top(f,i)?1:-1,0]}))})}}}},
 seq:{n:'ナラビダマ',col:[.7,.45,.85],gen(){const[l,r]=pick([[1,-1],[-1,1],[1,-1],[-1,1],[1,1],[-1,-1]]),a=pick([-2,-1,1,2,3]),k=l>0&&r<0?0:l<0&&r>0?1:2,g=mkF(k===0?[0,-1,2*a,2-a*a]:k===1?[0,1,-2*a,a*a-2]:[l,-3*a*l,3*a*a*l,-a*a*a*l],'s'),s=v=>v>0?'＋':'−';return{key:'seq'+l+r+a,bt:[a,0],
- card:tb(g,null,['x','d']),fig:{...base,...win([[a,2.5],[a,-2.5]]),ylab:Y,tx:[a]},cols:3,
+ card:tb(g,null,['x','d']),fig:{...base,...win([[a,2.5],[a,-2.5]]),ylab:Y,tx:[a],noO:a===-1?1:0},cols:3,
  q:`${YDA} の 段が ${s(l)}，0，${s(r)} と 並んだ。\n${M(`${X} ＝ ${nm(a)}`)} で、グラフは？`,
  opts:[['極大',k===0],['極小',k===1],['<span class="two">極値では ない</span>',k===2]],
  hint:'まず、＋ の 下に ↗、− の 下に ↘ を 書く。',
@@ -482,7 +481,7 @@ hb:{n:'タカサダマ',col:[.4,.8,.55],gen(){const g=dmG(),V=[...new Set(g.pts.
  demo(){Scene.fig({bar:[g.lo,g.hi]});vw('s')}}}}
 };
 // 章だて：ザコ2体 → ボス。章を クリアすると ★1つ（★3まで）。全部 ★3で さいごの 章。そのあと むげん
-const CH=[0,{t:'y′ の 正負',z:['zero','sgn'],b:['zero','sgn','tn'],n:'セイフオウ'},{t:'増減表',z:['arw','src'],b:['arw','src','ord'],n:'ヒョウオウ'},{t:'表から グラフ',z:['mk','shape'],b:['mk','shape','yc'],n:'カタチオウ'},{t:'極大と 極小',z:['ext','seq'],b:['ext','seq','exv'],n:'キョクチオウ'},{t:'最大と 最小',z:['mx','hb'],b:['mx','hb','mx'],n:'タカサオウ'},{t:'さいごの 章',b:['zero','arw','shape','ext','mx'],n:'ゾウゲンノカミ',fin:1}];
+const CH=[0,{t:'y′ の 正負',z:['zero','sgn'],b:['zero','sgn','tn'],n:'セイフオウ'},{t:'増減表',z:['sgt','arw'],b:['sgt','arw','src'],n:'ヒョウオウ'},{t:'表から グラフ',z:['mk','shape'],b:['mk','shape','yc'],n:'カタチオウ'},{t:'極大と 極小',z:['ext','seq'],b:['ext','seq','exv'],n:'キョクチオウ'},{t:'最大と 最小',z:['mx','hb'],b:['mx','hb','mx'],n:'タカサオウ'},{t:'さいごの 章',b:['zero','arw','shape','ext','mx'],n:'ゾウゲンノカミ',fin:1}];
 const CS=[1,2,3,4,5],FIN=6,END=7;
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const fresh=()=>({clr:{},best:0,dex:{},log:[]});
@@ -542,17 +541,18 @@ function clear(){
  say(c===FIN?'「むげん」が 開いた！\nどこまで 続けられるか、いどめる。':all&&!was?'全部の 章が ★3！\nさいごの 章が 開いた！':n3<3?`★3まで あと ${3-n3}回。\nもう一度 いどむと、ちがう 関数で 出る。`:'この 章は ★3。\nほかの 章も ★3に しよう。');
  run=null;stat();Scene.theme(c-1);views(null);Scene.set(null);Scene.hero(0);Scene.fig({...TF});Scene.view('f');
  keys(n?[[n===END?'むげんに いどむ':n===FIN?'さいごの 章へ':n===c?'この 章を もう一度':`第${n}章へ`,()=>go(n),'go']]:[],1,[['章えらびへ',title,n?'sm full':'go full']])}
-let pre='',sel=null;
+let pre='',sel=null,tsel=null;
 function show(){
- if(shown!==P){const bs=!!run.boss;Scene.set({col:bs?(run.c===FIN?[.75,.6,.2]:[.6,.2,.26]):K[P.kd].col,boss:bs},bs&&run.hp<run.mhp);sel=null;Scene.fig({...P.fig});if(P.views)views(P.views,'f');else{views(null);Scene.view('f')}shown=P}
+ if(shown!==P){const bs=!!run.boss;Scene.set({col:bs?(run.c===FIN?[.75,.6,.2]:[.6,.2,.26]):K[P.kd].col,boss:bs},bs&&run.hp<run.mhp);sel=null;tsel=null;Scene.fig({...P.fig});if(P.views)views(P.views,'f');else{views(null);Scene.view('f')}shown=P}
  say(pre+(run.boss&&!pre?`<span class="y">${CH[run.c].n}</span>　`:'')+P.q+(hint?`\n<span class="y">ヒント</span>　${P.hint}`:''));pre='';
- card(P.card||'');
+ if(P.tbl){if(!tsel)tsel=P.tbl.ans.map(()=>null);card(tb(P.f,{row:P.tbl.row,st:tsel},P.tbl.rows));document.querySelectorAll('#card button[data-i]').forEach(b=>b.onclick=()=>{if(busy||shown!==P)return;const i=+b.dataset.i,y=P.tbl.syms;tsel[i]=tsel[i]===y[0]?y[1]:y[0];snd([[700,0,.05]]);show()})}else card(P.card||'');
  const sub=[['ヒント',()=>{hint=true;show()},'sm',hint],['章えらびへ',title,'sm']];
- if(P.tap){const all=P.fig.cand.map((_,i)=>i);if(P.multi&&!sel)sel=[];Scene.fig({tap:P.multi?all:all.filter(k=>!miss.includes(k)),sel});keys([['けってい',()=>answer(sel),'go',P.multi?!sel.length:sel===null]],1,sub)}
+ if(P.tbl)keys([['けってい',()=>answer(tsel.slice()),'go',tsel.includes(null)]],1,sub);
+ else if(P.tap){const all=P.fig.cand.map((_,i)=>i);if(P.multi&&!sel)sel=[];Scene.fig({tap:P.multi?all:all.filter(k=>!miss.includes(k)),sel});keys([['けってい',()=>answer(sel),'go',P.multi?!sel.length:sel===null]],1,sub)}
  else keys(P.opts.map((o,i)=>[o[0],()=>answer(i),'',miss.includes(i)]),P.cols,sub)}
 Scene.ontap=k=>{if(!P||!P.tap||busy||!run||shown!==P||!$('keys').children.length)return;sel=P.multi?((sel||[]).includes(k)?sel.filter(x=>x!==k):[...(sel||[]),k]):k;snd([[700,0,.05]]);show()};
 function answer(i){
- if(busy||i===null)return;busy=true;const ok=P.multi?i.length===P.sol.length&&P.sol.every(k=>i.includes(k)):P.tap?i===P.u:P.opts[i][1];keys([]);Scene.fig({tap:[]});snd([[300,0,.16,900]],'sawtooth',.05);setTimeout(()=>ok?snd([[180,0,.25,60],[520,.03,.12],[780,.1,.2]],'square',.07):snd([[240,0,.2,150]],'triangle',.12),430);
+ if(busy||i===null)return;busy=true;const ok=P.tbl?i.every((v,j)=>v===P.tbl.ans[j]):P.multi?i.length===P.sol.length&&P.sol.every(k=>i.includes(k)):P.tap?i===P.u:P.opts[i][1];keys([]);Scene.fig({tap:[]});snd([[300,0,.16,900]],'sawtooth',.05);setTimeout(()=>ok?snd([[180,0,.25,60],[520,.03,.12],[780,.1,.2]],'square',.07):snd([[240,0,.2,150]],'triangle',.12),430);
  if(ok)Scene.beam(P.bt);
  const p=P;Scene.attack(ok,()=>{if(P!==p||!run)return;busy=false;if(ok)return right();miss.push(i);sel=null;wrong()})}
 function wrong(){
