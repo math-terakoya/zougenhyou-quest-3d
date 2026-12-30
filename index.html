@@ -155,7 +155,7 @@ function figure(T){
  const f=fig,W=[.86,.9,1],DM=[.42,.48,.66],OR=[1,.5,.14],YE=[1,.84,.25],GC='#aebbe0',th=f.th,sd=side();
  const x0=f.cx-HW/f.ux,x1=f.cx+HW/f.ux,y0=f.cy-HW/f.uy,y1=f.cy+HW/f.uy,e=.22,o=G(0,0);
  // ぬった 所（定義域）
- if(f.dom&&!sd){const a=G(f.dom[0],0)[0],b=G(f.dom[1],0)[0],n=Math.max(2,Math.round((b-a)/.09));for(let i=0;i<=n;i++){const X=a+(b-a)*i/n;seg([X,CY-HW,-.04],[X,CY+HW,-.04],i%n?.011:.02,[.13,.34,.72],1)}}
+ if(f.dom&&!sd){const a=G(f.dom[0],0)[0],b=G(f.dom[1],0)[0],n=Math.max(2,Math.round((b-a)/.09));for(let i=0;i<=n;i++){const X=a+(b-a)*i/n;seg([X,CY-HW,-.04],[X,CY+HW,-.04],i%n?.014:.024,[.2,.62,1.1],1)}}
  // 軸と 目もり
  seg([-HW-e,o[1],0],[HW+e,o[1],0],.016,DM);seg([o[0],CY-HW-e,0],[o[0],CY+HW+e,0],.016,DM);
  lab('<i>x</i>',[HW+e,o[1],0],[1,0,0],GC,{ax:[1,0,0]});lab(f.ylab||'<i>y</i>',[o[0],CY+HW+e-.14,0],[1,0,0],GC,{ax:[0,1,0],sz:[0,0,1]});
@@ -167,7 +167,7 @@ function figure(T){
  for(const k of f.tx||[])if(k||f.noO)lab(num(k),f.grid?[G(k,0)[0],CY-HW,0]:G(k,0),[0,-1,0],GC,{ax:[1,0,0]});
  for(const k of f.ty||[])if(k||f.grid)lab(num(k),f.grid?[-HW,G(0,k)[1],0]:G(0,k),[-1,0,0],GC,{ax:[0,1,0],sz:[0,0,-1]});
  // ぬりつぶし（グラフと x 軸の 間）
- if(f.fill){const a=Math.max(x0,f.fill.a),b=Math.min(x1,f.fill.b),n=Math.max(1,Math.round((b-a)/.2));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=Math.max(y0,Math.min(y1,fv(f.fn,x)));seg(G(x,0),G(x,y),.014,[1,.78,.3],1)}}
+ if(f.fill){const a=Math.max(x0,f.fill.a),b=Math.min(x1,f.fill.b),n=Math.max(1,Math.round((b-a)/.125));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=Math.max(y0,Math.min(y1,fv(f.fn,x)));seg(G(x,0),G(x,y),.02,[.15,.95,1.1],1)}}
  // グラフ
  if(f.fn){const st=.125,xe=f.draw?x0+(x1-x0)*th:x1;for(let x=Math.ceil(x0/st-1e-9)*st;x<Math.min(xe,x1-st+1e-4)-1e-6;x+=st){const a=fv(f.fn,x),b=fv(f.fn,x+st);if(Math.min(a,b)<y0-.01||Math.max(a,b)>y1+.01)continue;const m=x+st/2,inn=inD(m);if(!inn&&sd)continue;
   let c=[.8,.86,1.05],r=.035;if(f.dom){if(inn){c=[1,.95,.8];r=.045}else{c=[.4,.45,.6];r=.016}}
